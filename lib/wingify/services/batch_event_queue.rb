@@ -172,8 +172,14 @@ class BatchEventsQueue
       @timer = nil
     end
 
+    # Fix: was killing @old_thread (never assigned, always nil). Now correctly
+    # kills @thread, which holds the outgoing timer at this call-site.
+    # Guard: skip kill when the timer thread is calling flush itself — it will
+    # exit naturally once flush returns, and create_new_batch_timer must still run.
     def kill_old_thread
-      @old_thread&.kill
+      return if @thread == Thread.current
+      @thread&.kill
+      @thread = nil
     end
 end
   

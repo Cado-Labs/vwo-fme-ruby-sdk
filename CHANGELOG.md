@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.60.1] - 2026-07-01
+
+### Fixed
+
+- Fixed a timer thread leak in `BatchEventsQueue` that could exhaust OS thread limits in long-running processes (`ThreadError: can't create Thread: Resource temporarily unavailable`).
+
+  `kill_old_thread` previously referenced `@old_thread`, which was never assigned anywhere in the class, making the method a permanent no-op. Every non-manual `flush` call therefore leaked the previous timer thread instead of terminating it. The fix makes `kill_old_thread` kill and clear `@thread` directly — at the call-site inside `flush`, `create_new_batch_timer` has not yet been called, so `@thread` still holds the outgoing timer thread.
+
+  No public API or behaviour changes.
+
 ## [1.60.0] - 2026-06-29
 
 ### Added
