@@ -15,6 +15,7 @@
 require_relative '../campaign/campaign_model'
 require_relative '../campaign/feature_model'
 require_relative '../../constants/constants'
+require_relative 'internal_event_sampling_settings_model'
 
 class SettingsModel
   attr_reader :sdk_key, :account_id, :usage_stats_account_id, :version, :collection_prefix,
@@ -33,6 +34,8 @@ class SettingsModel
     @groups = settings["groups"] || {}
     @is_web_connectivity_enabled = settings.fetch("isWebConnectivityEnabled", true)
     @is_tracking_usage_enabled = settings.fetch("isMAU", false)
+    @always_apply_sampling = settings["alwaysApplySampling"].nil? ? nil : AlwaysApplySampling.new(settings["alwaysApplySampling"] || {})
+    @sampling = settings["sampling"].nil? ? nil : EventCategorySamplingRates.new(settings["sampling"] || {})
 
     process_features(settings)
     process_campaigns(settings)
@@ -102,5 +105,15 @@ class SettingsModel
 
   def get_is_tracking_usage_enabled
     @is_tracking_usage_enabled
+  end
+
+  # @return [AlwaysApplySampling, nil] alwaysApplySampling settings, if present
+  def get_always_apply_sampling
+    @always_apply_sampling
+  end
+
+  # @return [EventCategorySamplingRates, nil] sampling rates by event category, if present
+  def get_sampling
+    @sampling
   end
 end

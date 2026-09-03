@@ -20,6 +20,7 @@ require_relative 'wingify/utils/brand_context'
 require_relative 'wingify/utils/brand_util'
 require_relative 'wingify/utils/event_util'
 require_relative 'wingify/services/settings_service'
+require_relative 'wingify/services/internal_events_sampling_service'
 
 module Wingify
   @@wingify_builder = nil
@@ -48,7 +49,9 @@ module Wingify
       else
         LoggerService.log(LogLevelEnum::ERROR, "INVALID_SETTINGS_SCHEMA", { accountId: options[:account_id], sdkKey: options[:sdk_key], settings: options[:settings], an: ApiEnum::INIT}, false)
       end
-      return @@wingify_builder.build(options[:settings])
+      # Keep Wingify.instance as the built client so debug sampling can read settings
+      @@instance = @@wingify_builder.build(options[:settings])
+      return @@instance
     end
 
     settings = @@wingify_builder.get_settings
@@ -99,9 +102,13 @@ module Wingify
         send_sdk_init_event(SettingsService.instance.settings_fetch_time, time_taken_for_init.to_s)
       end
 
-      usage_stats_account_id = new_instance&.original_settings&.dig("usageStatsAccountId")
+      # Send usage stats only when account id is present and sampling allows it
+      usage_stats_account_id = new_instance&.settings&.get_usage_stats_account_id
       if usage_stats_account_id
-        send_sdk_usage_stats_event(usage_stats_account_id)
+        sampling_service = InternalEventsSamplingService.new
+        if sampling_service.should_send_usage_stats_event(new_instance.settings)
+          send_sdk_usage_stats_event(usage_stats_account_id)
+        end
       end
 
       new_instance

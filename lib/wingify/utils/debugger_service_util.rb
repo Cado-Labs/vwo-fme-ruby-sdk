@@ -17,10 +17,29 @@ require_relative '../enums/log_level_enum'
 require_relative '../utils/network_util'
 require_relative '../services/batch_event_queue'
 require_relative '../enums/event_enum'
+require_relative '../utils/internal_events_sampling_util'
+require_relative '../services/internal_events_sampling_service'
 
 class DebuggerServiceUtil
   class << self
     def send_debugger_event(event_props)
+      # Sampled keys: apply sampling only when alwaysApplySampling.server is true; others always send
+      msg_t = event_props[:msg_t] || event_props['msg_t']
+      is_sampled_debug_event = msg_t.is_a?(String) && InternalEventsSamplingUtil.is_sampled_debug_error_template_key(msg_t)
+
+      # Resolve settings from the live SDK instance without a hard require (avoids circular load)
+      settings = nil
+      if defined?(Wingify) && Wingify.respond_to?(:instance)
+        instance = Wingify.instance
+        settings = instance.respond_to?(:settings) ? instance.settings : nil
+      end
+
+      # If msg_t is in the sampled set, drop the event when the sampling check fails
+      if is_sampled_debug_event
+        sampling_service = InternalEventsSamplingService.new
+        return unless sampling_service.should_send_sampled_debug_event(settings)
+      end
+
       # get base properties for the event
       properties = NetworkUtil.get_events_base_properties(EventEnum::DEBUGGER_EVENT)
 

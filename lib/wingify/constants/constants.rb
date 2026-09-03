@@ -17,7 +17,7 @@
 # Define the Constants module
 module Constants
   SDK_NAME = 'vwo-fme-ruby-sdk'.freeze
-  SDK_VERSION = '1.60.1'.freeze
+  SDK_VERSION = '1.62.0'.freeze
 
   # --- Brand-specific constants ---
 
@@ -103,4 +103,8 @@ module Constants
   NETWORK_CALL_FAILURE_AFTER_MAX_RETRIES = 'NETWORK_CALL_FAILURE_AFTER_MAX_RETRIES'.freeze
   NETWORK_CALL_SUCCESS_WITH_RETRIES = 'NETWORK_CALL_SUCCESS_WITH_RETRIES'.freeze
   IMPACT_ANALYSIS = 'IMPACT_ANALYSIS'.freeze
+
+  # Internal events sampling defaults (used when settings omit or have invalid values)
+  INTERNAL_EVENTS_DEFAULT_SAMPLING_PERCENT_SERVER = 10.0
+  INTERNAL_EVENTS_DEFAULT_ALWAYS_APPLY_SAMPLING = false
 end

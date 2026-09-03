@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.62.0] - 2026-08-18
+
+### Added
+
+- Implemented internal events sampling for `vwo_sdkUsageStats` and high volume `vwo_sdkDebug` event keys.
+
 ## [1.60.1] - 2026-07-01
 
 ### Fixed
