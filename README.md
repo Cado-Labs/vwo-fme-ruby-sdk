@@ -15,6 +15,11 @@ The **VWO Feature Management and Experimentation SDK** (VWO FME Ruby SDK) enable
 
 ## Installation
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 Add this line to your application's Gemfile:
 
 ```ruby
@@ -27,9 +32,33 @@ Or install it directly:
 gem install vwo-fme-ruby-sdk
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+Add this line to your application's Gemfile:
+
+```ruby
+gem 'wingify-fme-ruby-sdk'
+```
+
+Or install it directly:
+
+```bash
+gem install wingify-fme-ruby-sdk
+```
+
+</details>
+
 ## Basic Usage Example
 
 The following example demonstrates initializing the SDK with a VWO account ID and SDK key, setting a user context, checking if a feature flag is enabled, and tracking a custom event.
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 require 'vwo'
@@ -58,6 +87,41 @@ vwo_client.track_event('event_name', user_context)
 # Set attribute(s)
 vwo_client.set_attribute({ attribute_key: 'attribute_value' }, user_context)
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+require 'wingify'
+
+# Initialize Wingify client
+wingify_client = Wingify.init({
+    sdk_key: '32-alpha-numeric-sdk-key',
+    account_id: '123456'
+})
+
+# Check if feature is enabled for user
+user_context = { id: 'unique_user_id' }
+flag = wingify_client.get_flag('feature_key', user_context)
+
+if flag.is_enabled
+  puts 'Feature is enabled!'
+
+  # Get feature variable
+  value = flag.get_variable('feature_variable', 'default_value')
+  puts "Variable value: #{value}"
+end
+
+# Track an event
+wingify_client.track_event('event_name', user_context)
+
+# Set attribute(s)
+wingify_client.set_attribute({ attribute_key: 'attribute_value' }, user_context)
+```
+
+</details>
 
 ## Advanced Configuration Options
 
@@ -92,6 +156,8 @@ The following table explains all the parameters in the `context` hash:
 | `customVariables`| Custom attributes for targeting.                                           | No           | Hash     | `{ age: 25, location: 'US' }`     |
 | `userAgent`      | User agent string for identifying the user's browser and operating system. | No           | String   | `'Mozilla/5.0 ... Safari/537.36'` |
 | `ipAddress`      | IP address of the user.                                                    | No           | String   | `'1.1.1.1'`                       |
+| `sessionId`      | Session identifier for aligning sessions with VWO Web Insights or your web layer. If omitted, the SDK generates one from the current Unix timestamp. | No | Integer | `Time.now.to_i` |
+| `platformVariables` | Platform variables synced from the frontend (e.g. web testing campaigns). | No | Hash | `{ webTestingCampaigns: { '122' => '2' } }` |
 | `bucketingSeed`  | Custom seed for bucketing. Overrides user ID in the hashing algorithm to control variation assignment. Must be a non-empty string. | No | String | `'account-xyz'` |
 
 #### Example
@@ -122,6 +188,11 @@ FME Web Connectivity allows you to keep visitor identity and sessions in sync be
 When **web connectivity is enabled**, if you pass a valid VWO Web UUID in `context[:id]`, the Ruby SDK will **use it directly as the visitor UUID** instead of hashing/generating a new one.  
 You can then read the same UUID from the flag result via `flag.get_uuid` (for example, to pass it to the web client or other services).
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 require 'vwo'
 
@@ -145,6 +216,36 @@ uuid2 = flag2.get_uuid
 puts "Visitor UUID (from context[:id]): #{uuid2}"
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+require 'wingify'
+
+wingify_client = Wingify.init({
+  account_id: 123456,
+  sdk_key: '32-alpha-numeric-sdk-key'
+})
+
+# Default: SDK generates a UUID from id and account
+context_with_generated_uuid = { id: 'user-123' }
+flag1 = wingify_client.get_flag('feature-key', context_with_generated_uuid)
+uuid1 = flag1.get_uuid
+puts "Visitor UUID (generated): #{uuid1}"
+
+# Use your own UUID (e.g. from VWO Web SDK) by passing a valid web UUID in context[:id]
+context_with_custom_uuid = {
+  id: 'D7E2EAA667909A2DB8A6371FF0975C2A5' # your existing VWO Web UUID
+}
+flag2 = wingify_client.get_flag('feature-key', context_with_custom_uuid)
+uuid2 = flag2.get_uuid
+puts "Visitor UUID (from context[:id]): #{uuid2}"
+```
+
+</details>
+
 If `context[:id]` is not a valid web UUID, the SDK falls back to server-side UUID derivation based on `id` and `account_id`, and `flag.get_uuid` will return that derived UUID.
 
 #### Working with `sessionId`
@@ -153,6 +254,11 @@ The Ruby SDK also exposes the session identifier via `flag.get_session_id` on th
 
 - If you **provide** a `sessionId` in the context (as an `Integer`), the SDK uses it as-is.
 - If you **omit** `sessionId`, the SDK automatically generates one using the current Unix timestamp.
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 # Reuse a session ID from your web layer
@@ -166,6 +272,25 @@ session_id = flag.get_session_id
 puts "Session ID: #{session_id}"
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+# Reuse a session ID from your web layer
+context_with_session = {
+  id: 'user-123',
+  sessionId: Time.now.to_i # or a session ID from your web client
+}
+
+flag = wingify_client.get_flag('feature-key', context_with_session)
+session_id = flag.get_session_id
+puts "Session ID: #{session_id}"
+```
+
+</details>
+
 ### Custom Bucketing Seed
 
 By default, the SDK uses the user `id` to determine which variation a user receives. The `bucketingSeed` option in the context lets you override this with a shared identifier (e.g. a company ID), so all users sharing the same seed are bucketed into the same variation.
@@ -176,6 +301,11 @@ By default, the SDK uses the user `id` to determine which variation a user recei
 
 #### Example Usage
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 # All employees of company-abc will get the same variation
 context = {
@@ -184,6 +314,22 @@ context = {
 }
 flag = vwo_client.get_flag('feature-key', context)
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+# All employees of company-abc will get the same variation
+context = {
+  id: 'employee-123',
+  bucketingSeed: 'company-abc'
+}
+flag = wingify_client.get_flag('feature-key', context)
+```
+
+</details>
 
 ### Basic Feature Flagging
 
@@ -197,6 +343,11 @@ The `get_flag` API provides a simple way to check if a feature is enabled for a 
 | `context`    | Hash containing user identification and contextual information   | Yes      | Hash   | `{ id: 'user_123' }` |
 
 Example usage:
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 flag = vwo_client.get_flag('feature_key', user_context)
@@ -213,6 +364,28 @@ else
 end
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+flag = wingify_client.get_flag('feature_key', user_context)
+is_enabled = flag.is_enabled
+
+if is_enabled
+  puts 'Feature is enabled!'
+
+  # Get and use feature variable with type safety
+  variable_value = flag.get_variable('feature_variable', 'default_value')
+  puts "Variable value: #{variable_value}"
+else
+  puts 'Feature is not enabled!'
+end
+```
+
+</details>
+
 ### Custom Event Tracking
 
 Feature flags can be enhanced with connected metrics to track key performance indicators (KPIs) for your features. These metrics help measure the effectiveness of your testing rules by comparing control versus variation performance, and evaluate the impact of personalization and rollout campaigns. Use the `track_event` API to track custom events like conversions, user interactions, and other important metrics:
@@ -225,9 +398,25 @@ Feature flags can be enhanced with connected metrics to track key performance in
 
 Example usage:
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 vwo_client.track_event('event_name', user_context, { amount: 49.99 })
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+wingify_client.track_event('event_name', user_context, { amount: 49.99 })
+```
+
+</details>
 
 See [Tracking Conversions](https://developers.vwo.com/v2/docs/fme-ruby-metrics#usage) documentation for more information.
 
@@ -240,9 +429,26 @@ User attributes provide rich contextual information about users, enabling powerf
 | `attribute_map`   | A hash of attributes to set.                                          | Yes      | Hash   | `{ userType: 'paid'}` |
 | `context` | Hash containing user identification and other contextual information   | Yes      | Hash   | `{ id: 'user_123' }`   |
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 vwo_client.set_attribute({ userType: 'paid' }, user_context)
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+wingify_client.set_attribute({ userType: 'paid' }, user_context)
+```
+
+</details>
+
 See [Pushing Attributes](https://developers.vwo.com/v2/docs/fme-ruby-attributes#usage) documentation for additional information.
 
 ### Polling
@@ -255,10 +461,27 @@ The `poll_interval` is an optional parameter that allows the SDK to automaticall
 
 Setting this parameter ensures your application always uses the latest configuration by periodically checking for and applying any updates.
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 # poll_interval is in milliseconds
 vwo_client = VWO.init({ account_id: '123456', sdk_key: '32-alpha-numeric-sdk-key', poll_interval: 60000 })
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+# poll_interval is in milliseconds
+wingify_client = Wingify.init({ account_id: '123456', sdk_key: '32-alpha-numeric-sdk-key', poll_interval: 60000 })
+```
+
+</details>
 
 ### Gateway
 
@@ -276,6 +499,11 @@ The Gateway Service is required in the following scenarios:
 
 The gateway can be customized by passing the `gateway_service` parameter in the `init` configuration.
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 vwo_client = VWO.init({
   account_id: '123456',
@@ -283,8 +511,25 @@ vwo_client = VWO.init({
   gateway_service: {
     url: 'http://custom.gateway.com',
   },
-});
+})
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+wingify_client = Wingify.init({
+  account_id: '123456',
+  sdk_key: '32-alpha-numeric-sdk-key',
+  gateway_service: {
+    url: 'http://custom.gateway.com',
+  },
+})
+```
+
+</details>
 
 Refer to the [Gateway Documentation](https://developers.vwo.com/v2/docs/gateway-service) for further details.
 
@@ -301,6 +546,11 @@ Key benefits of implementing storage:
 - Reduced load on your application
 
 The storage mechanism ensures that once a decision is made for a user, it remains consistent even if campaign settings are modified in the VWO Application. This is particularly useful for maintaining a stable user experience during A/B tests and feature rollouts.
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 class StorageConnector
@@ -320,6 +570,31 @@ vwo_client = VWO.init({
 })
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+class StorageConnector
+  def get(feature_key, user_id)
+    # Return stored data based on feature_key and user_id
+  end
+
+  def set(data)
+    # Store data using data[:feature_key] and data[:user_id]
+  end
+end
+
+wingify_client = Wingify.init({
+    account_id: '123456',
+    sdk_key: '32-alpha-numeric-sdk-key',
+    storage: StorageConnector.new
+})
+```
+
+</details>
+
 ### Logger
 
 VWO by default logs all `ERROR` level messages to your server console.
@@ -332,6 +607,11 @@ To gain more control over VWO's logging behaviour, you can use the `logger` para
 
 #### Example 1: Set log level to control verbosity of logs
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 # Set log level
 vwo_client = VWO.init({
@@ -343,7 +623,30 @@ vwo_client = VWO.init({
 })
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+# Set log level
+wingify_client = Wingify.init({
+    account_id: '123456',
+    sdk_key: '32-alpha-numeric-sdk-key',
+    logger: {
+        level: 'DEBUG'
+    }
+})
+```
+
+</details>
+
 #### Example 2: Add custom prefix to log messages for easier identification
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 # Set log level
@@ -357,9 +660,33 @@ vwo_client = VWO.init({
 })
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+# Set log level
+wingify_client = Wingify.init({
+    account_id: '123456',
+    sdk_key: '32-alpha-numeric-sdk-key',
+    logger: {
+        level: 'DEBUG',
+        prefix: 'CUSTOM LOG PREFIX'
+    }
+})
+```
+
+</details>
+
 ### Integrations
 
 VWO FME SDKs help you integrate with several third-party tools, be it analytics, monitoring, customer data platforms, messaging, etc., by implementing a very basic and generic callback capable of receiving VWO-specific properties that can then be pushed to any third-party tool.
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 def callback(data)
@@ -374,6 +701,27 @@ vwo_client = VWO.init({
     }
 })
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+def callback(data)
+    puts "Integration data: #{data}"
+end
+
+wingify_client = Wingify.init({
+    account_id: '123456',
+    sdk_key: '32-alpha-numeric-sdk-key',
+    integrations: {
+        callback: method(:callback)
+    }
+})
+```
+
+</details>
 
 ### Threading
 
@@ -416,6 +764,11 @@ When threading is disabled, all tracking calls will block the main execution thr
 
 Example showing blocking behavior:
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 # By disabling threading, the SDK will wait for the response from the server for each tracking call.
 vwo_client = VWO.init({
@@ -426,6 +779,24 @@ vwo_client = VWO.init({
     },
 })
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+# By disabling threading, the SDK will wait for the response from the server for each tracking call.
+wingify_client = Wingify.init({
+    account_id: '123456',
+    sdk_key: '32-alpha-numeric-sdk-key',
+    threading: {
+        enabled: false
+    },
+})
+```
+
+</details>
 
 #### Enable Threading (Default)
 
@@ -441,6 +812,11 @@ Example of how threading improves performance:
 
 The SDK uses a thread pool to manage these concurrent operations efficiently. The default pool size of 5 threads is suitable for most applications, but you can adjust it based on your needs:
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 # By default, threading is enabled and the max_pool_size is set to 5.
 # you can customize the max_pool_size by passing the max_pool_size parameter in the threading configuration.
@@ -454,9 +830,29 @@ vwo_client = VWO.init({
 })
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+# By default, threading is enabled and the max_pool_size is set to 5.
+# you can customize the max_pool_size by passing the max_pool_size parameter in the threading configuration.
+wingify_client = Wingify.init({
+    account_id: '123456',
+    sdk_key: '32-alpha-numeric-sdk-key',
+    threading: {
+        enabled: true,
+        max_pool_size: 10
+    },
+})
+```
+
+</details>
+
 ### Batch Events
 
-The `batch_event_` configuration allows you to optimize network requests by batching multiple events together. This is particularly useful for high-traffic applications where you want to reduce the number of API calls.
+The `batch_event_data` configuration allows you to optimize network requests by batching multiple events together. This is particularly useful for high-traffic applications where you want to reduce the number of API calls.
 
 | **Parameter**         | **Description**                                                         | **Required** | **Type** | **Default** |
 | --------------------- | ----------------------------------------------------------------------- | ------------ | -------- | ----------- |
@@ -465,6 +861,11 @@ The `batch_event_` configuration allows you to optimize network requests by batc
 | `flush_callback`       | Callback function to be executed after events are flushed               | No           | Function | See example |
 
 Example usage:
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 require 'vwo'
@@ -480,17 +881,60 @@ vwo_client = VWO.init({
     account_id: '123456',
     batch_event_data: {
         events_per_request: 50, # Optional: 50 events per request (default is 100)
-        request_time_interval: 60 # Optional: send events every 60 seconds (default is 600 seconds)
-        flush_callback: method(:call) # Optional: callback to execute after flush 
+        request_time_interval: 60, # Optional: send events every 60 seconds (default is 600 seconds)
+        flush_callback: method(:call) # Optional: callback to execute after flush
     },
 })
 ```
 
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+require 'wingify'
+
+# flushCallBack method
+def call(error, data)
+    # custom implementation here
+end
+
+# Initialize Wingify client
+wingify_client = Wingify.init({
+    sdk_key: '32-alpha-numeric-sdk-key',
+    account_id: '123456',
+    batch_event_data: {
+        events_per_request: 50, # Optional: 50 events per request (default is 100)
+        request_time_interval: 60, # Optional: send events every 60 seconds (default is 600 seconds)
+        flush_callback: method(:call) # Optional: callback to execute after flush
+    },
+})
+```
+
+</details>
+
 - You can also manually flush events using the `flush_events()` method:
+
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
 
 ```ruby
 vwo_client.flush_events()
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+wingify_client.flush_events()
+```
+
+</details>
 
 ### Proxy URL
 
@@ -500,6 +944,11 @@ The `proxy_url` parameter allows you to redirect all SDK network calls through a
 
 The proxy URL can be configured by passing the `proxy_url` parameter in the `init` configuration.
 
+If SDK version less than 1.50.0, use the VWO snippet. If SDK version 1.50.0 or later, we recommend switching to the Wingify snippet
+
+<details>
+<summary>VWO (SDK version &lt; 1.50.0)</summary>
+
 ```ruby
 vwo_client = VWO.init({
     sdk_key: '32-alpha-numeric-sdk-key',
@@ -507,6 +956,22 @@ vwo_client = VWO.init({
     proxy_url: 'https://custom.proxy.com'
 })
 ```
+
+</details>
+
+<details>
+<summary>Wingify (SDK version &gt;= 1.50.0) — recommended</summary>
+
+```ruby
+wingify_client = Wingify.init({
+    sdk_key: '32-alpha-numeric-sdk-key',
+    account_id: '123456',
+    proxy_url: 'https://custom.proxy.com'
+})
+```
+
+</details>
+
 **Note:** If both `gateway_service` and `proxy_url` are provided, the SDK will give preference to the `gateway_service` for all network requests.
 
 ## Version History
@@ -539,4 +1004,4 @@ Our [Code of Conduct](https://github.com/wingify/vwo-fme-ruby-sdk/blob/master/CO
 
 [Apache License, Version 2.0](https://github.com/wingify/vwo-fme-ruby-sdk/blob/master/LICENSE)
 
-Copyright 2025 Wingify Software Pvt. Ltd.
+Copyright 2025-2026 Wingify Software Pvt. Ltd.
