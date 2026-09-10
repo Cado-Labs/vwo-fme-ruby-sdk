@@ -37,12 +37,21 @@ end
 
 # Sends a usage stats event to VWO.
 # @param usage_stats_account_id - The account id for usage stats.
-def send_sdk_usage_stats_event(usage_stats_account_id)
+# @param settings_fetch_time [String, nil] Time taken to fetch settings in milliseconds.
+# @param sdk_init_time [String, nil] Time taken to initialize the SDK in milliseconds.
+# @param init_config [Hash, nil] The SDK initialization options.
+def send_sdk_usage_stats_event(usage_stats_account_id, settings_fetch_time = nil, sdk_init_time = nil, init_config = nil)
   # create query parameters
   properties = NetworkUtil.get_events_base_properties(EventEnum::USAGE_STATS, nil, nil, true, usage_stats_account_id)
 
   # create payload
-  payload = NetworkUtil.get_sdk_usage_stats_payload_data(EventEnum::USAGE_STATS, usage_stats_account_id)
+  payload = NetworkUtil.get_sdk_usage_stats_payload_data(
+    EventEnum::USAGE_STATS,
+    usage_stats_account_id,
+    settings_fetch_time,
+    sdk_init_time,
+    init_config
+  )
 
   # check if batching is enabled
   if BatchEventsQueue.instance

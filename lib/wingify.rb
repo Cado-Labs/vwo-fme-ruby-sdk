@@ -107,7 +107,12 @@ module Wingify
       if usage_stats_account_id
         sampling_service = InternalEventsSamplingService.new
         if sampling_service.should_send_usage_stats_event(new_instance.settings)
-          send_sdk_usage_stats_event(usage_stats_account_id)
+          send_sdk_usage_stats_event(
+            usage_stats_account_id,
+            SettingsService.instance.settings_fetch_time,
+            time_taken_for_init.to_s,
+            new_instance&.options
+          )
         end
       end
 

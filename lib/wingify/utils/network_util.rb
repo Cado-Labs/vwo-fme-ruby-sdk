@@ -94,11 +94,10 @@ class NetworkUtil
             visitor_ip: ip_address || ''
         }
 
-        if !is_usage_stats_event
-            # set env key for standard sdk events
-            properties[:env] = SettingsService.instance.sdk_key
-        else
-            # set env key for usage stats events
+        # env is the sdk key; sent on both init and usage-stats query params
+        properties[:env] = SettingsService.instance.sdk_key
+
+        if is_usage_stats_event
             properties[:a] = usage_stat_account_id
         end
 
@@ -284,12 +283,20 @@ class NetworkUtil
     # Constructs the payload for usage stats called event.
     # @param event_name - The name of the event.
     # @param usage_stats_account_id - The account id for usage stats.
+    # @param settings_fetch_time - Time taken to fetch settings in milliseconds.
+    # @param sdk_init_time - Time taken to initialize the SDK in milliseconds.
+    # @param init_config - The SDK initialization options.
     # @returns The constructed payload with required fields.
-    def get_sdk_usage_stats_payload_data(event_name, usage_stats_account_id)
+    def get_sdk_usage_stats_payload_data(event_name, usage_stats_account_id, settings_fetch_time = nil, sdk_init_time = nil, init_config = nil)
         user_id = SettingsService.instance.account_id.to_s + "_" + SettingsService.instance.sdk_key
         properties = _get_event_base_payload(user_id, event_name, nil, nil, true, usage_stats_account_id)
         properties[:d][:event][:props][:product] = Constants::PRODUCT_NAME
         properties[:d][:event][:props][:vwoMeta] = UsageStatsUtil.get_usage_stats
+        properties[:d][:event][:props][:data] = {
+            "settingsFetchTime": settings_fetch_time,
+            "sdkInitTime": sdk_init_time,
+            "initConfig": init_config
+        }
         properties
     end
 
