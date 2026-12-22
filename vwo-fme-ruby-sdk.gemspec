@@ -20,7 +20,7 @@ Gem::Specification.new do |spec|
     }
 
     spec.add_dependency 'uuidtools', '~> 2.2.0'
-    spec.add_dependency 'dry-schema', '~> 1.8.0'
+    spec.add_dependency 'dry-schema', '~> 1.8'
     spec.add_dependency 'murmurhash3', '~> 0.1.6'
     # spec.add_dependency 'net-http', '~> 0.2.0'
     # spec.add_dependency 'concurrent-ruby', '~> 1.2.0'

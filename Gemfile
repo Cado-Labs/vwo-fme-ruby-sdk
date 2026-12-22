@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 
 gem 'uuidtools', '~> 2.2.0'
-gem 'dry-schema', '~> 1.8.0'
+gem 'dry-schema', '~> 1.8'
 gem 'murmurhash3', '~> 0.1.6'
 gem 'net-http', '~> 0.2.0'
 gem 'concurrent-ruby', '~> 1.2.0'
